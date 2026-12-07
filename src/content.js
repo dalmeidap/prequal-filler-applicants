@@ -252,7 +252,12 @@ async function fillSelectField(name, value) {
       : opt.textContent.trim();
 
     if (optText.toLowerCase() === optionText.toLowerCase()) {
-      opt.click();
+      // Headless UI's Combobox.Option selects on mousedown (left button),
+      // not click - opt.click() alone never fires its handler.
+      const mouseOpts = { bubbles: true, cancelable: true, button: 0 };
+      opt.dispatchEvent(new MouseEvent("mousedown", mouseOpts));
+      opt.dispatchEvent(new MouseEvent("mouseup", mouseOpts));
+      opt.dispatchEvent(new MouseEvent("click", mouseOpts));
       await sleep(50);
       return true;
     }
